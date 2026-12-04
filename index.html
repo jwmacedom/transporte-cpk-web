@@ -853,7 +853,7 @@
       XLSX.writeFile(wb, `CPK_GPS_${new Date().toISOString().slice(0,10)}.xlsx`);
     }
 
-    // COPILOTO IA DE FLOTA
+    // COPILOTO IA CONECTADO A SUPABASE EDGE FUNCTION + RESPALDO LOCAL
     function toggleAiPanel() {
       document.getElementById('ai-panel').classList.toggle('hidden');
     }
@@ -863,7 +863,7 @@
       sendAiMessage(new Event('submit'));
     }
 
-    function generateAiReply(promptRaw) {
+    function generateLocalFallbackReply(promptRaw) {
       const q = promptRaw.toLowerCase();
       const totalFuelSoles = cacheData.fuel.reduce((a, b) => a + Number(b.cost_soles || 0), 0);
       const totalGallons = cacheData.fuel.reduce((a, b) => a + Number(b.gallons || 0), 0);
@@ -895,7 +895,42 @@
       return `<b>Asistente CPK:</b> Puedo ayudarte con <b>optimización de rutas</b>, <b>predicción de combustible</b>, <b>mantenimiento predictivo</b>, <b>grifos económicos cercanos</b>, <b>garajes/hoteles en ruta</b> y <b>espacios amplios en carretera para descansar</b>. ¿Sobre cuál deseas profundizar?`;
     }
 
-    function sendAiMessage(e) {
+    async function generateAiReply(promptRaw) {
+      const fleetData = {
+        rol_usuario: currentProfile?.role || 'usuario',
+        total_unidades: cacheData.vehicles.length,
+        unidades: cacheData.vehicles.map(v => ({
+          placa: v.plate,
+          modelo: v.model,
+          estado: v.status,
+          rendimiento_km_gal: v.fuel_efficiency_km_gal
+        })),
+        viajes_recientes: cacheData.trips.slice(0, 10),
+        combustible_reciente: cacheData.fuel.slice(0, 10),
+        mantenimientos_recientes: cacheData.maintenance.slice(0, 10)
+      };
+
+      try {
+        const { data, error } = await sb.functions.invoke('copiloto-cpk', {
+          body: { prompt: promptRaw, fleetData }
+        });
+
+        if (error || !data?.reply) {
+          console.warn('Usando respaldo local de IA:', error || data);
+          return generateLocalFallbackReply(promptRaw);
+        }
+
+        return data.reply
+          .replace(/</g, '&lt;')
+          .replace(/\*\*(.*?)\*\*/g, '<b>$1</b>')
+          .replace(/\n/g, '<br>');
+      } catch (err) {
+        console.warn('Error llamando Edge Function:', err);
+        return generateLocalFallbackReply(promptRaw);
+      }
+    }
+
+    async function sendAiMessage(e) {
       e.preventDefault();
       const input = document.getElementById('ai-input');
       const text = input.value.trim();
@@ -908,14 +943,25 @@
         </div>
       `;
 
-      const reply = generateAiReply(text);
+      const loadingId = 'ai-loading-' + Date.now();
       box.innerHTML += `
-        <div class="bg-slate-100 text-slate-800 p-2.5 rounded-xl mr-6 leading-relaxed">
-          ${reply}
+        <div id="${loadingId}" class="bg-slate-100 text-slate-500 italic p-2.5 rounded-xl mr-6">
+          Analizando datos de flota con IA...
         </div>
       `;
 
       input.value = '';
+      box.scrollTop = box.scrollHeight;
+
+      const reply = await generateAiReply(text);
+      const loadingEl = document.getElementById(loadingId);
+      if (loadingEl) {
+        loadingEl.outerHTML = `
+          <div class="bg-slate-100 text-slate-800 p-2.5 rounded-xl mr-6 leading-relaxed">
+            ${reply}
+          </div>
+        `;
+      }
       box.scrollTop = box.scrollHeight;
     }
 
