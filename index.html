@@ -86,7 +86,12 @@
       <section id="tab-trips" class="tab-content bg-white p-6 rounded-xl shadow space-y-4">
         <div class="flex flex-wrap justify-between items-center gap-2">
           <h2 class="text-lg font-bold">Viajes y Rutas</h2>
-          <button type="button" onclick="exportTableExcel('trips')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm px-3 py-1.5 rounded">Exportar Viajes (.xlsx)</button>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="filter-trips-vehicle" onchange="renderTrips()" class="filter-vehicle-select border rounded px-3 py-1.5 text-sm bg-slate-50">
+              <option value="">Todos los vehículos</option>
+            </select>
+            <button type="button" onclick="exportTableExcel('trips')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm px-3 py-1.5 rounded">Exportar Viajes (.xlsx)</button>
+          </div>
         </div>
 
         <form id="trip-form" onsubmit="addTrip(event)" class="grid grid-cols-1 md:grid-cols-5 gap-3 bg-slate-50 p-4 rounded-lg">
@@ -107,6 +112,7 @@
             <thead>
               <tr class="border-b bg-slate-100">
                 <th class="p-2">Fecha</th>
+                <th class="p-2">Vehículo</th>
                 <th class="p-2">Origen</th>
                 <th class="p-2">Destino</th>
                 <th class="p-2">Estado</th>
@@ -122,7 +128,12 @@
       <section id="tab-fuel" class="tab-content hidden bg-white p-6 rounded-xl shadow space-y-4">
         <div class="flex flex-wrap justify-between items-center gap-2">
           <h2 class="text-lg font-bold">Combustible</h2>
-          <button type="button" onclick="exportTableExcel('fuel')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm px-3 py-1.5 rounded">Exportar Combustible (.xlsx)</button>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="filter-fuel-vehicle" onchange="renderFuel()" class="filter-vehicle-select border rounded px-3 py-1.5 text-sm bg-slate-50">
+              <option value="">Todos los vehículos</option>
+            </select>
+            <button type="button" onclick="exportTableExcel('fuel')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm px-3 py-1.5 rounded">Exportar Combustible (.xlsx)</button>
+          </div>
         </div>
 
         <form id="fuel-form" onsubmit="addFuel(event)" class="grid grid-cols-1 md:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-lg">
@@ -137,6 +148,7 @@
             <thead>
               <tr class="border-b bg-slate-100">
                 <th class="p-2">Fecha</th>
+                <th class="p-2">Vehículo</th>
                 <th class="p-2">Galones</th>
                 <th class="p-2">Costo (S/)</th>
                 <th id="th-fuel-actions" class="p-2">Acciones</th>
@@ -151,7 +163,12 @@
       <section id="tab-maintenance" class="tab-content hidden bg-white p-6 rounded-xl shadow space-y-4">
         <div class="flex flex-wrap justify-between items-center gap-2">
           <h2 class="text-lg font-bold">Mantenimiento</h2>
-          <button type="button" onclick="exportTableExcel('maintenance')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm px-3 py-1.5 rounded">Exportar Mantenimiento (.xlsx)</button>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="filter-maint-vehicle" onchange="renderMaintenance()" class="filter-vehicle-select border rounded px-3 py-1.5 text-sm bg-slate-50">
+              <option value="">Todos los vehículos</option>
+            </select>
+            <button type="button" onclick="exportTableExcel('maintenance')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm px-3 py-1.5 rounded">Exportar Mantenimiento (.xlsx)</button>
+          </div>
         </div>
 
         <form id="maint-form" onsubmit="addMaintenance(event)" class="grid grid-cols-1 md:grid-cols-5 gap-3 bg-slate-50 p-4 rounded-lg">
@@ -169,6 +186,7 @@
           <table class="w-full text-sm text-left border-collapse">
             <thead>
               <tr class="border-b bg-slate-100">
+                <th class="p-2">Vehículo</th>
                 <th class="p-2">Tipo</th>
                 <th class="p-2">Detalle</th>
                 <th class="p-2">Costo (S/)</th>
@@ -266,7 +284,6 @@
           </div>
         </div>
 
-        <!-- Leyenda de colores -->
         <div class="flex flex-wrap gap-4 text-xs bg-slate-50 p-3 rounded-lg border">
           <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-blue-600 inline-block"></span> En ruta</span>
           <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span> Activo</span>
@@ -275,7 +292,6 @@
           <span id="gps-last-update" class="ml-auto text-slate-500">Última actualización: --:--:--</span>
         </div>
 
-        <!-- Mapa simulado con puntos de colores -->
         <div class="relative w-full h-80 rounded-xl border-2 border-slate-200 overflow-hidden bg-emerald-50"
              style="background-image: radial-gradient(#cbd5e1 1px, transparent 1px), linear-gradient(to right, rgba(148,163,184,0.18) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,0.18) 1px, transparent 1px); background-size: 24px 24px, 80px 80px, 80px 80px;">
           <div class="absolute top-3 left-3 bg-white/90 px-3 py-1 rounded text-xs font-semibold text-slate-700 shadow">
@@ -284,7 +300,6 @@
           <div id="gps-map-pins" class="w-full h-full relative"></div>
         </div>
 
-        <!-- Tabla de posiciones GPS -->
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-left border-collapse">
             <thead>
@@ -323,6 +338,47 @@
         </div>
       </section>
     </main>
+
+    <!-- ASISTENTE IA FLOTANTE (ESQUINA INFERIOR DERECHA) -->
+    <div id="ai-widget" class="fixed bottom-5 right-5 z-50 flex flex-col items-end">
+      <div id="ai-panel" class="hidden w-80 sm:w-96 bg-white border border-slate-300 rounded-2xl shadow-2xl overflow-hidden mb-3">
+        <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between">
+          <div>
+            <p class="text-sm font-bold">Copiloto IA CPK</p>
+            <p class="text-[11px] text-slate-300">Rutas, combustible, mantenimiento y paradas</p>
+          </div>
+          <button type="button" onclick="toggleAiPanel()" class="text-slate-300 hover:text-white text-sm font-bold px-2">✕</button>
+        </div>
+
+        <!-- Accesos rápidos -->
+        <div class="p-2 bg-slate-50 border-b flex flex-wrap gap-1">
+          <button type="button" onclick="quickAiPrompt('Optimización de rutas')" class="text-[11px] bg-blue-100 hover:bg-blue-200 text-blue-900 px-2 py-1 rounded">Rutas</button>
+          <button type="button" onclick="quickAiPrompt('Predicción de combustible')" class="text-[11px] bg-emerald-100 hover:bg-emerald-200 text-emerald-900 px-2 py-1 rounded">Combustible</button>
+          <button type="button" onclick="quickAiPrompt('Mantenimiento predictivo')" class="text-[11px] bg-amber-100 hover:bg-amber-200 text-amber-900 px-2 py-1 rounded">Mantenimiento</button>
+          <button type="button" onclick="quickAiPrompt('Combustible barato cercano')" class="text-[11px] bg-purple-100 hover:bg-purple-200 text-purple-900 px-2 py-1 rounded">Grifos</button>
+          <button type="button" onclick="quickAiPrompt('Garajes y hoteles en ruta')" class="text-[11px] bg-cyan-100 hover:bg-cyan-200 text-cyan-900 px-2 py-1 rounded">Garajes/Hoteles</button>
+          <button type="button" onclick="quickAiPrompt('Espacios amplios en carretera para descansar')" class="text-[11px] bg-slate-200 hover:bg-slate-300 text-slate-900 px-2 py-1 rounded">Descanso</button>
+        </div>
+
+        <!-- Mensajes -->
+        <div id="ai-messages" class="h-64 overflow-y-auto p-3 space-y-2.5 text-xs bg-white">
+          <div class="bg-slate-100 text-slate-800 p-2.5 rounded-xl">
+            Hola 👋 Pregúntame sobre <b>optimización de rutas</b>, <b>predicción de combustible</b>, <b>mantenimiento predictivo</b>, <b>grifos económicos cercanos</b>, <b>garajes/hoteles en ruta</b> o <b>zonas amplias en carretera para descansar</b>.
+          </div>
+        </div>
+
+        <!-- Entrada -->
+        <form onsubmit="sendAiMessage(event)" class="p-2.5 border-t bg-slate-50 flex gap-2">
+          <input id="ai-input" type="text" placeholder="Escribe tu consulta..." class="flex-1 border rounded-lg px-3 py-1.5 text-xs bg-white" required />
+          <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">Enviar</button>
+        </form>
+      </div>
+
+      <button type="button" onclick="toggleAiPanel()" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm px-4 py-3 rounded-full shadow-lg flex items-center gap-2">
+        <span>🤖</span>
+        <span>IA Flota</span>
+      </button>
+    </div>
   </div>
 
   <script>
@@ -406,19 +462,14 @@
       document.getElementById('user-name').textContent = currentProfile.full_name || user.email;
       document.getElementById('user-role-badge').textContent = role;
 
-      // Visibilidad por rol
       document.getElementById('tab-btn-gps').classList.toggle('hidden', !isWorkerOrAdmin);
       document.getElementById('tab-btn-users').classList.toggle('hidden', !isAdmin);
 
-      // Conductor NO puede programar viajes
       document.getElementById('trip-form').classList.toggle('hidden', isDriver);
-
-      // Formularios de gestión para trabajador/admin
       document.getElementById('vehicle-form').classList.toggle('hidden', isDriver);
       document.getElementById('client-form').classList.toggle('hidden', isDriver);
       document.getElementById('maint-form').classList.toggle('hidden', isDriver);
 
-      // Columna Acciones (Editar / Eliminar) visible para trabajador y admin
       ['th-trips-actions', 'th-fuel-actions', 'th-maint-actions', 'th-vehicles-actions', 'th-clients-actions'].forEach(id => {
         document.getElementById(id).classList.toggle('hidden', !isWorkerOrAdmin);
       });
@@ -446,6 +497,12 @@
       const activeBtn = document.getElementById('tab-btn-' + tabName);
       activeBtn.classList.remove('bg-white', 'text-slate-700');
       activeBtn.classList.add('bg-blue-600', 'text-white');
+    }
+
+    function getVehicleLabel(vehicleId) {
+      if (!vehicleId) return 'Sin asignar';
+      const v = cacheData.vehicles.find(item => item.id === vehicleId);
+      return v ? `${v.plate} - ${v.model}` : vehicleId;
     }
 
     async function loadAllData() {
@@ -485,6 +542,81 @@
       `;
     }
 
+    function populateVehicleSelectors() {
+      const vehOptions = cacheData.vehicles.map(v => `<option value="${v.id}">${v.plate} - ${v.model}</option>`).join('');
+      ['trip-vehicle', 'fuel-vehicle', 'maint-vehicle'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = vehOptions || '<option value="">Sin unidades</option>';
+      });
+
+      const filterOptions = `<option value="">Todos los vehículos</option>` + vehOptions;
+      document.querySelectorAll('.filter-vehicle-select').forEach(sel => {
+        const prev = sel.value;
+        sel.innerHTML = filterOptions;
+        if (Array.from(sel.options).some(o => o.value === prev)) {
+          sel.value = prev;
+        }
+      });
+    }
+
+    function getFilteredRows(key) {
+      const filterMap = {
+        trips: 'filter-trips-vehicle',
+        fuel: 'filter-fuel-vehicle',
+        maintenance: 'filter-maint-vehicle'
+      };
+      const rows = cacheData[key] || [];
+      const selectId = filterMap[key];
+      if (!selectId) return rows;
+      const selectedVehicle = document.getElementById(selectId)?.value || '';
+      if (!selectedVehicle) return rows;
+      return rows.filter(r => r.vehicle_id === selectedVehicle);
+    }
+
+    function renderTrips() {
+      const showActions = canEditDelete();
+      const rows = getFilteredRows('trips');
+      document.getElementById('trips-tbody').innerHTML = rows.map(t => `
+        <tr class="border-b">
+          <td class="p-2">${t.scheduled_date}</td>
+          <td class="p-2 font-medium">${getVehicleLabel(t.vehicle_id)}</td>
+          <td class="p-2">${t.origin}</td>
+          <td class="p-2">${t.destination}</td>
+          <td class="p-2">${t.status}</td>
+          ${showActions ? actionButtons('trips', t.id) : ''}
+        </tr>
+      `).join('');
+    }
+
+    function renderFuel() {
+      const showActions = canEditDelete();
+      const rows = getFilteredRows('fuel');
+      document.getElementById('fuel-tbody').innerHTML = rows.map(f => `
+        <tr class="border-b">
+          <td class="p-2">${f.log_date}</td>
+          <td class="p-2 font-medium">${getVehicleLabel(f.vehicle_id)}</td>
+          <td class="p-2">${f.gallons}</td>
+          <td class="p-2">S/ ${Number(f.cost_soles).toFixed(2)}</td>
+          ${showActions ? actionButtons('fuel_logs', f.id) : ''}
+        </tr>
+      `).join('');
+    }
+
+    function renderMaintenance() {
+      const showActions = canEditDelete();
+      const rows = getFilteredRows('maintenance');
+      document.getElementById('maint-tbody').innerHTML = rows.map(m => `
+        <tr class="border-b">
+          <td class="p-2 font-medium">${getVehicleLabel(m.vehicle_id)}</td>
+          <td class="p-2">${m.maint_type}</td>
+          <td class="p-2">${m.description}</td>
+          <td class="p-2">S/ ${Number(m.cost_soles).toFixed(2)}</td>
+          <td class="p-2">${m.status}</td>
+          ${showActions ? actionButtons('maintenance_logs', m.id) : ''}
+        </tr>
+      `).join('');
+    }
+
     function renderAll() {
       const showActions = canEditDelete();
       document.getElementById('kpi-vehicles').textContent = cacheData.vehicles.length;
@@ -493,40 +625,10 @@
       document.getElementById('kpi-fuel').textContent = 'S/ ' + totalFuel.toFixed(2);
       document.getElementById('kpi-maint').textContent = cacheData.maintenance.length;
 
-      const vehOptions = cacheData.vehicles.map(v => `<option value="${v.id}">${v.plate} - ${v.model}</option>`).join('');
-      ['trip-vehicle', 'fuel-vehicle', 'maint-vehicle'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.innerHTML = vehOptions || '<option value="">Sin unidades</option>';
-      });
-
-      document.getElementById('trips-tbody').innerHTML = cacheData.trips.map(t => `
-        <tr class="border-b">
-          <td class="p-2">${t.scheduled_date}</td>
-          <td class="p-2">${t.origin}</td>
-          <td class="p-2">${t.destination}</td>
-          <td class="p-2">${t.status}</td>
-          ${showActions ? actionButtons('trips', t.id) : ''}
-        </tr>
-      `).join('');
-
-      document.getElementById('fuel-tbody').innerHTML = cacheData.fuel.map(f => `
-        <tr class="border-b">
-          <td class="p-2">${f.log_date}</td>
-          <td class="p-2">${f.gallons}</td>
-          <td class="p-2">S/ ${Number(f.cost_soles).toFixed(2)}</td>
-          ${showActions ? actionButtons('fuel_logs', f.id) : ''}
-        </tr>
-      `).join('');
-
-      document.getElementById('maint-tbody').innerHTML = cacheData.maintenance.map(m => `
-        <tr class="border-b">
-          <td class="p-2">${m.maint_type}</td>
-          <td class="p-2">${m.description}</td>
-          <td class="p-2">S/ ${Number(m.cost_soles).toFixed(2)}</td>
-          <td class="p-2">${m.status}</td>
-          ${showActions ? actionButtons('maintenance_logs', m.id) : ''}
-        </tr>
-      `).join('');
+      populateVehicleSelectors();
+      renderTrips();
+      renderFuel();
+      renderMaintenance();
 
       document.getElementById('vehicles-tbody').innerHTML = cacheData.vehicles.map(v => `
         <tr class="border-b">
@@ -663,7 +765,7 @@
       }
     }
 
-    // SIMULACIÓN DE MONITOREO GPS
+    // SIMULACIÓN GPS
     function buildSimulatedGps() {
       const statuses = ['en_ruta', 'activo', 'mantenimiento', 'detenido'];
       const sourceList = cacheData.vehicles.length > 0
@@ -751,6 +853,72 @@
       XLSX.writeFile(wb, `CPK_GPS_${new Date().toISOString().slice(0,10)}.xlsx`);
     }
 
+    // COPILOTO IA DE FLOTA
+    function toggleAiPanel() {
+      document.getElementById('ai-panel').classList.toggle('hidden');
+    }
+
+    function quickAiPrompt(text) {
+      document.getElementById('ai-input').value = text;
+      sendAiMessage(new Event('submit'));
+    }
+
+    function generateAiReply(promptRaw) {
+      const q = promptRaw.toLowerCase();
+      const totalFuelSoles = cacheData.fuel.reduce((a, b) => a + Number(b.cost_soles || 0), 0);
+      const totalGallons = cacheData.fuel.reduce((a, b) => a + Number(b.gallons || 0), 0);
+      const avgPricePerGal = totalGallons > 0 ? (totalFuelSoles / totalGallons) : 16.80;
+      const maintCount = cacheData.maintenance.length;
+      const vehCount = cacheData.vehicles.length;
+
+      if (q.includes('ruta') || q.includes('optimiz')) {
+        return `<b>Optimización de rutas:</b> Mantén velocidad constante entre 55 y 70 km/h en carretera, evita horas pico en tramos urbanos y agrupa entregas por corredor (Piura – Sullana / Paita / Talara). Tienes ${cacheData.trips.length} viajes registrados; prioriza rutas con menor tiempo muerto y desvíos.`;
+      }
+      if (q.includes('combustible') || q.includes('predic') || q.includes('gasolina') || q.includes('diesel') || q.includes('petroleo') || q.includes('petróleo')) {
+        const estGal = 25;
+        const estCost = (estGal * avgPricePerGal).toFixed(2);
+        return `<b>Predicción de combustible:</b> Con un costo promedio de <b>S/ ${avgPricePerGal.toFixed(2)}/gal</b> en tus registros (${totalGallons.toFixed(1)} gal acumulados), un tramo estimado de ${estGal} galones ronda los <b>S/ ${estCost}</b>. Revisa unidades con rendimiento bajo y evita ralentí prolongado.`;
+      }
+      if (q.includes('mantenimiento') || q.includes('predictivo') || q.includes('falla') || q.includes('taller')) {
+        return `<b>Mantenimiento predictivo:</b> Tienes ${maintCount} mantenimientos registrados y ${vehCount} unidades. Programa revisiones preventivas de frenos, neumáticos, aceite y filtros antes de acumular horas extra o detectar vibraciones/ruidos, reduciendo paradas correctivas.`;
+      }
+      if (q.includes('barato') || q.includes('grifo') || q.includes('costo') || q.includes('cercano') || q.includes('cercanos')) {
+        return `<b>Costos de combustible cercanos:</b> Compara estaciones en corredores principales y zonas industriales antes de cargar tanque lleno; evita grifos de emergencia en desvíos alejados y registra siempre el galonaje y precio unitario en la pestaña Combustible.`;
+      }
+      if (q.includes('garaje') || q.includes('hotel') || q.includes('hospedaje') || q.includes('estacionamiento')) {
+        return `<b>Garajes y hoteles en ruta:</b> Elige cocheras o patios cerrados con vigilancia las 24 h y hoteles cercanos a paraderos principales con zona segura para la unidad. Coordina la parada antes de que oscurezca en tramos con baja iluminación.`;
+      }
+      if (q.includes('descanso') || q.includes('espacio') || q.includes('amplio') || q.includes('carretera') || q.includes('dormir')) {
+        return `<b>Espacios amplios en carretera para descansar:</b> Detente en paraderos amplios, bermas anchas habilitadas o estaciones de servicio con patio amplio lejos de curvas ciegas. Realiza pausas activas y respeta tus horas de descanso para prevenir fatiga al volante.`;
+      }
+
+      return `<b>Asistente CPK:</b> Puedo ayudarte con <b>optimización de rutas</b>, <b>predicción de combustible</b>, <b>mantenimiento predictivo</b>, <b>grifos económicos cercanos</b>, <b>garajes/hoteles en ruta</b> y <b>espacios amplios en carretera para descansar</b>. ¿Sobre cuál deseas profundizar?`;
+    }
+
+    function sendAiMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('ai-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const box = document.getElementById('ai-messages');
+      box.innerHTML += `
+        <div class="bg-blue-600 text-white p-2.5 rounded-xl ml-8">
+          ${text.replace(/</g, '&lt;')}
+        </div>
+      `;
+
+      const reply = generateAiReply(text);
+      box.innerHTML += `
+        <div class="bg-slate-100 text-slate-800 p-2.5 rounded-xl mr-6 leading-relaxed">
+          ${reply}
+        </div>
+      `;
+
+      input.value = '';
+      box.scrollTop = box.scrollHeight;
+    }
+
     async function addTrip(e) {
       e.preventDefault();
       if (currentProfile.role === 'conductor') return;
@@ -834,7 +1002,7 @@
     }
 
     function exportTableExcel(key) {
-      const rows = cacheData[key] || [];
+      const rows = getFilteredRows(key);
       const ws = XLSX.utils.json_to_sheet(rows);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, key);
