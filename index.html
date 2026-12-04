@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Transporte CPK E.I.R.L. - Gestión de Flotas</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen">
+
+  <!-- PANTALLA DE CONFIGURACIÓN INICIAL (SOLO SI AÚN NO PUSISTE TUS CLAVES) -->
+  <div id="config-screen" class="max-w-lg mx-auto mt-10 bg-white p-6 rounded-xl shadow">
+    <h2 class="text-xl font-bold text-slate-900 mb-2">Conectar con Supabase</h2>
+    <p class="text-sm text-slate-600 mb-4">
+      Ve a tu proyecto en Supabase -> <b>Project Settings -> API</b> y pega tu <b>Project URL</b> y tu <b>anon public key</b>.
+    </p>
+    <label class="block text-sm font-medium mb-1">Supabase URL</label>
+    <input id="cfg-url" type="text" placeholder="https://xxxx.supabase.co" class="w-full border rounded p-2 mb-3 text-sm" />
+    <label class="block text-sm font-medium mb-1">Supabase Anon Key</label>
+    <input id="cfg-key" type="text" placeholder="eyJhbGciOi..." class="w-full border rounded p-2 mb-4 text-sm" />
+    <button onclick="saveConfig()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 rounded">
+      Guardar conexión
+    </button>
+  </div>
+
+  <!-- PANTALLA DE LOGIN -->
+  <div id="login-screen" class="hidden max-w-md mx-auto mt-14 bg-white p-7 rounded-xl shadow">
+    <div class="mb-5">
+      <span class="text-xs uppercase tracking-wider bg-blue-100 text-blue-800 px-2 py-1 rounded font-semibold">
+        Transporte CPK E.I.R.L.
+      </span>
+      <h1 class="text-2xl font-bold text-slate-900 mt-2">Iniciar sesión</h1>
+      <p class="text-sm text-slate-500">Acceso para Administrador, Trabajador y Conductor</p>
+    </div>
+
+    <div id="login-error" class="hidden bg-red-100 text-red-700 text-sm p-3 rounded mb-4"></div>
+
+    <label class="block text-sm font-medium mb-1">Correo electrónico</label>
+    <input id="login-email" type="email" placeholder="usuario@cpk.pe" class="w-full border rounded p-2.5 mb-3" />
+
+    <label class="block text-sm font-medium mb-1">Contraseña</label>
+    <input id="login-password" type="password" placeholder="••••••••" class="w-full border rounded p-2.5 mb-5" />
+
+    <button onclick="loginUser()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 rounded mb-3">
+      Entrar al sistema
+    </button>
+
+    <button onclick="resetConfig()" class="w-full text-xs text-slate-500 hover:underline">
+      Cambiar URL / Key de Supabase
+    </button>
+  </div>
+
+  <!-- APLICACIÓN PRINCIPAL -->
+  <div id="app-screen" class="hidden min-h-screen flex flex-col">
+    <!-- Barra superior -->
+    <header class="bg-slate-900 text-white px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-lg font-bold">Transporte CPK E.I.R.L. — Sistema de Flotas</h1>
+        <p class="text-xs text-slate-300">
+          Usuario: <span id="user-name" class="font-semibold text-white"></span> |
+          Rol: <span id="user-role-badge" class="uppercase bg-emerald-500 text-slate-950 font-bold px-2 py-0.5 rounded text-xs"></span>
+        </p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="exportAllExcel()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold px-3 py-2 rounded">
+          Descargar Todo (Excel)
+        </button>
+        <button onclick="logoutUser()" class="bg-slate-700 hover:bg-slate-600 text-white text-sm px-3 py-2 rounded">
+          Cerrar sesión
+        </button>
+      </div>
+    </header>
+
+    <main class="max-w-7xl w-full mx-auto p-6 space-y-6 flex-1">
+      <!-- Tarjetas resumen -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-4 rounded-xl shadow">
+          <p class="text-xs text-slate-500">Unidades registradas</p>
+          <p id="kpi-vehicles" class="text-2xl font-bold mt-1">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl shadow">
+          <p class="text-xs text-slate-500">Viajes / Rutas</p>
+          <p id="kpi-trips" class="text-2xl font-bold mt-1">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl shadow">
+          <p class="text-xs text-slate-500">Combustible (S/)</p>
+          <p id="kpi-fuel" class="text-2xl font-bold mt-1">S/ 0.00</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl shadow">
+          <p class="text-xs text-slate-500">Mantenimientos</p>
+          <p id="kpi-maint" class="text-2xl font-bold mt-1">0</p>
+        </div>
+      </div>
+
+      <!-- Pestañas de navegación -->
+      <div class="flex flex-wrap gap-2 border-b border-slate-300 pb-3">
+        <button onclick="showTab('trips')" id="tab-btn-trips" class="tab-btn bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium">
+          Viajes y Rutas
+        </button>
+        <button onclick="showTab('fuel')" id="tab-btn-fuel" class="tab-btn bg-white text-slate-700 px-4 py-2 rounded-lg text-sm font-medium">
+          Combustible
+        </button>
+        <button onclick="showTab('maintenance')" id="tab-btn-maintenance" class="tab-btn bg-white text-slate-700 px-4 py-2 rounded-lg text-sm font-medium">
+          Mantenimiento
+        </button>
+        <button onclick="showTab('vehicles')" id="tab-btn-vehicles" class="tab-btn bg-white text-slate-700 px-4 py-2 rounded-lg text-sm font-medium">
+          Flota (18 unidades)
+        </button>
+        <button onclick="showTab('clients')" id="tab-btn-clients" class="tab-btn bg-white text-slate-700 px-4 py-2 rounded-lg text-sm font-medium">
+          Clientes (CRM)
+        </button>
+        <button onclick="showTab('users')" id="tab-btn-users" class="hidden tab-btn bg-white text-slate-700 px-4 py-2 rounded-lg text-sm font-medium">
+          Usuarios y Roles (Admin)
+        </button>
+      </div>
+
+      <!-- SECCIÓN VIAJES -->
+      <section id="tab-trips" class="tab-content bg-white p-6 rounded-xl shadow space-y-4">
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <h2 class="text-lg font-bold">Viajes y Rutas</h2>
+          <button onclick="exportTableExcel('trips')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm px-3 py-1.5 rounded">
+            Exportar Viajes a Excel
+          </button>
+        </div>
+
+        <form onsubmit="addTrip(event)" class="grid grid-cols-1 md:grid-cols-5 gap-3 bg-slate-50 p-4 rounded-lg">
+          <select id="trip-vehicle" class="border rounded p-2 text-sm bg-white" required></select>
+          <input id="trip-origin" type="text" placeholder="Origen (ej. Piura)" class="border rounded p-2 text-sm bg-white" required />
+          <input id="trip-destination" type="text" placeholder="Destino (ej. Talara)" class="border rounded p-2 text-sm bg-white" required />
+          <select id="trip-status" class="border rounded p-2 text-sm bg-white">
+            <option value="programado">Programado</option>
+            <option value="en_ruta">En ruta</option>
+            <option value="completado">Completado</option>
+            <option value="retrasado">Retrasado</option>
+          </select>
+          <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded p-2">
+            + Registrar viaje
+          </button>
+        </form>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left border-collapse">
+            <thead>
+              <tr class="border-b bg-slate-100">
+                <th class="p-2">Fecha</th>
+                <th class="p-2">Origen</th>
+                <th class="p-2">Destino</th>
+                <th class="p-2">Estado</th>
+              </tr>
+            </thead>
+            <tbody id="trips-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SECCIÓN COMBUSTIBLE -->
+      <section id="tab-fuel" class="tab-content hidden bg-white p-6 rounded-xl shadow space-y-4">
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <h2 class="text-lg font-bold">Registro de Combustible</h2>
+          <button onclick="exportTableExcel('fuel')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm px-3 py-1.5 rounded">
+            Exportar Combustible a Excel
+          </button>
+        </div>
+
+        <form onsubmit="addFuel(event)" class="grid grid-cols-1 md:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-lg">
+          <select id="fuel-vehicle" class="border rounded p-2 text-sm bg-white" required></select>
+          <input id="fuel-gallons" type="number" step="0.01" placeholder="Galones" class="border rounded p-2 text-sm bg-white" required />
+          <input id="fuel-cost" type="number" step="0.01" placeholder="Costo total (S/)" class="border rounded p-2 text-sm bg-white" required />
+          <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded p-2">
+            + Guardar abastecimiento
+          </button>
+        </form>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left border-collapse">
+            <thead>
+              <tr class="border-b bg-slate-100">
+                <th class="p-2">Fecha</th>
+                <th class="p-2">Galones</th>
+                <th class="p-2">Costo (S/)</th>
+              </tr>
+            </thead>
+            <tbody id="fuel-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SECCIÓN MANTENIMIENTO -->
+      <section id="tab-maintenance" class="tab-content hidden bg-white p-6 rounded-xl shadow space-y-4">
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <h2 class="text-lg font-bold">Mantenimiento Preventivo y Correctivo</h2>
+          <button onclick="exportTableExcel('maintenance')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm px-3 py-1.5 rounded">
+            Exportar Mantenimiento a Excel
+          </button>
+        </div>
+
+        <form id="maint-form" onsubmit="addMaintenance(event)" class="grid grid-cols-1 md:grid-cols-5 gap-3 bg-slate-50 p-4 rounded-lg">
+          <select id="maint-vehicle" class="border rounded p-2 text-sm bg-white" required></select>
+          <select id="maint-type" class="border rounded p-2 text-sm bg-white">
+            <option value="preventivo">Preventivo</option>
+            <option value="correctivo">Correctivo</option>
+          </select>
+          <input id="maint-desc" type="text" placeholder="Detalle / repuesto" class="border rounded p-2 text-sm bg-white" required />
+          <input id="maint-cost" type="number" step="0.01" placeholder="Costo (S/)" class="border rounded p-2 text-sm bg-white" required />
+          <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded p-2">
+            + Registrar
+          </button>
+        </form>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left border-collapse">
+            <thead>
+              <tr class="border-b bg-slate-100">
+                <th class="p-2">Tipo</th>
+                <th class="p-2">Descripción</th>
+                <th class="p-2">Costo (S/)</th>
+                <th class="p-2">Estado</th>
+              </tr>
+            </thead>
+            <tbody id="maint-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SECCIÓN VEHÍCULOS -->
+      <section id="tab-vehicles" class="tab-content hidden bg-white p-6 rounded-xl shadow space-y-4">
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <h2 class="text-lg font-bold">Flota Vehicular</h2>
+          <button onclick="exportTableExcel('vehicles')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm px-3 py-1.5 rounded">
+            Exportar Flota a Excel
+          </button>
+        </div>
+
+        <form id="vehicle-form" onsubmit="addVehicle(event)" class="grid grid-cols-1 md:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-lg">
+          <input id="veh-plate" type="text" placeholder="Placa (ej. ABC-123)" class="border rounded p-2 text-sm bg-white" required />
+          <input id="veh-model" type="text" placeholder="Modelo / Unidad" class="border rounded p-2 text-sm bg-white" required />
+          <input id="veh-eff" type="number" step="0.1" placeholder="Rendimiento km/gal" class="border rounded p-2 text-sm bg-white" />
+          <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded p-2">
+            + Agregar unidad
+          </button>
+        </form>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left border-collapse">
+            <thead>
+              <tr class="border-b bg-slate-100">
+                <th class="p-2">Placa</th>
+                <th class="p-2">Modelo</th>
+                <th class="p-2">Estado</th>
+                <th class="p-2">Km/Gal</th>
+              </tr>
+            </thead>
+            <tbody id="vehicles-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SECCIÓN CLIENTES CRM -->
+      <section id="tab-clients" class="tab-content hidden bg-white p-6 rounded-xl shadow space-y-4">
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <h2 class="text-lg font-bold">Clientes Corporativos (CRM)</h2>
+          <button onclick="exportTableExcel('clients')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm px-3 py-1.5 rounded">
+            Exportar Clientes a Excel
+          </button>
+        </div>
+
+        <form id="client-form" onsubmit="addClient(event)" class="grid grid-cols-1 md:grid-cols-5 gap-3 bg-slate-50 p-4 rounded-lg">
+          <input id="cli-name" type="text" placeholder="Razón social" class="border rounded p-2 text-sm bg-white" required />
+          <input id="cli-ruc" type="text" placeholder="RUC" class="border rounded p-2 text-sm bg-white" />
+          <input id="cli-contact" type="text" placeholder="Contacto" class="border rounded p-2 text-sm bg-white" />
+          <input id="cli-phone" type="text" placeholder="Teléfono" class="border rounded p-2 text-sm bg-white" />
+          <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded p-2">
+            + Guardar cliente
+          </button>
+        </form>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left border-collapse">
+            <thead>
+              <tr class="border-b bg-slate-100">
+                <th class="p-2">Empresa</th>
+                <th class="p-2">RUC</th>
+                <th class="p-2">Contacto</th>
+                <th class="p-2">Teléfono</th>
+              </tr>
+            </thead>
+            <tbody id="clients-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SECCIÓN USUARIOS (SOLO ADMIN) -->
+      <section id="tab-users" class="tab-content hidden bg-white p-6 rounded-xl shadow space-y-4">
+        <h2 class="text-lg font-bold">Usuarios y Roles (Solo Administrador)</h2>
+        <p class="text-xs text-slate-500">
+          Para crear un usuario nuevo: primero créalo en Supabase -> Authentication -> Users, copia su UID y asígnale su rol aquí.
+        </p>
+        <form onsubmit="upsertProfile(event)" class="grid grid-cols-1 md:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-lg">
+          <input id="prof-uid" type="text" placeholder="User UID de Supabase" class="border rounded p-2 text-sm bg-white" required />
+          <input id="prof-name" type="text" placeholder="Nombre completo" class="border rounded p-2 text-sm bg-white" required />
+          <select id="prof-role" class="border rounded p-2 text-sm bg-white">
+            <option value="conductor">conductor</option>
+            <option value="trabajador">trabajador</option>
+            <option value="admin">admin</option>
+          </select>
+          <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded p-2">
+            Guardar rol
+          </button>
+        </form>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left border-collapse">
+            <thead>
+              <tr class="border-b bg-slate-100">
+                <th class="p-2">Nombre</th>
+                <th class="p-2">Rol</th>
+                <th class="p-2">ID</th>
+              </tr>
+            </thead>
+            <tbody id="users-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    let sb = null;
+    let currentUser = null;
+    let currentProfile = null;
+    let cacheData = { trips: [], fuel: [], maintenance: [], vehicles: [], clients: [], users: [] };
+
+    function getConfig() {
+      return {
+        url: localStorage.getItem('cpk_sb_url') || '',
+        key: localStorage.getItem('cpk_sb_key') || ''
+      };
+    }
+
+    function saveConfig() {
+      const url = document.getElementById('cfg-url').value.trim();
+      const key = document.getElementById('cfg-key').value.trim();
+      if (!url || !key) return alert('Completa ambos campos.');
+      localStorage.setItem('cpk_sb_url', url);
+      localStorage.setItem('cpk_sb_key', key);
+      initApp();
+    }
+
+    function resetConfig() {
+      localStorage.removeItem('cpk_sb_url');
+      localStorage.removeItem('cpk_sb_key');
+      initApp();
+    }
+
+    async function initApp() {
+      const { url, key } = getConfig();
+      document.getElementById('config-screen').classList.add('hidden');
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('app-screen').classList.add('hidden');
+
+      if (!url || !key) {
+        document.getElementById('config-screen').classList.remove('hidden');
+        return;
+      }
+
+      sb = window.supabase.createClient(url, key);
+      const { data: { session } } = await sb.auth.getSession();
+
+      if (!session) {
+        document.getElementById('login-screen').classList.remove('hidden');
+        return;
+      }
+
+      currentUser = session.user;
+      const { data: profile } = await sb.from('profiles').select('*').eq('id', currentUser.id).single();
+      currentProfile = profile || { full_name: currentUser.email, role: 'conductor' };
+
+      document.getElementById('user-name').textContent = currentProfile.full_name || currentUser.email;
+      document.getElementById('user-role-badge').textContent = currentProfile.role;
+
+      // Restricciones visuales por rol
+      const isDriver = currentProfile.role === 'conductor';
+      const isAdmin = currentProfile.role === 'admin';
+
+      document.getElementById('tab-btn-users').classList.toggle('hidden', !isAdmin);
+      document.getElementById('vehicle-form').classList.toggle('hidden', isDriver);
+      document.getElementById('client-form').classList.toggle('hidden', isDriver);
+      document.getElementById('maint-form').classList.toggle('hidden', isDriver);
+
+      document.getElementById('app-screen').classList.remove('hidden');
+      await loadAllData();
+    }
+
+    async function loginUser() {
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+      const errBox = document.getElementById('login-error');
+      errBox.classList.add('hidden');
+
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) {
+        errBox.textContent = 'Error al iniciar sesión: ' + error.message;
+        errBox.classList.remove('hidden');
+        return;
+      }
+      initApp();
+    }
+
+    async function logoutUser() {
+      await sb.auth.signOut();
+      initApp();
+    }
+
+    function showTab(tabName) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.getElementById('tab-' + tabName).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('bg-blue-600', 'text-white');
+        btn.classList.add('bg-white', 'text-slate-700');
+      });
+      const activeBtn = document.getElementById('tab-btn-' + tabName);
+      activeBtn.classList.remove('bg-white', 'text-slate-700');
+      activeBtn.classList.add('bg-blue-600', 'text-white');
+    }
+
+    async function loadAllData() {
+      const [vRes, tRes, fRes, mRes, cRes] = await Promise.all([
+        sb.from('vehicles').select('*').order('created_at', { ascending: false }),
+        sb.from('trips').select('*').order('created_at', { ascending: false }),
+        sb.from('fuel_logs').select('*').order('created_at', { ascending: false }),
+        sb.from('maintenance_logs').select('*').order('created_at', { ascending: false }),
+        sb.from('clients').select('*').order('created_at', { ascending: false })
+      ]);
+
+      cacheData.vehicles = vRes.data || [];
+      cacheData.trips = tRes.data || [];
+      cacheData.fuel = fRes.data || [];
+      cacheData.maintenance = mRes.data || [];
+      cacheData.clients = cRes.data || [];
+
+      if (currentProfile.role === 'admin') {
+        const uRes = await sb.from('profiles').select('*').order('created_at', { ascending: false });
+        cacheData.users = uRes.data || [];
+      }
+
+      renderAll();
+    }
+
+    function renderAll() {
+      document.getElementById('kpi-vehicles').textContent = cacheData.vehicles.length;
+      document.getElementById('kpi-trips').textContent = cacheData.trips.length;
+      const totalFuel = cacheData.fuel.reduce((acc, r) => acc + Number(r.cost_soles || 0), 0);
+      document.getElementById('kpi-fuel').textContent = 'S/ ' + totalFuel.toFixed(2);
+      document.getElementById('kpi-maint').textContent = cacheData.maintenance.length;
+
+      // Select de vehículos
+      const vehOptions = cacheData.vehicles.map(v => `<option value="${v.id}">${v.plate} - ${v.model}</option>`).join('');
+      ['trip-vehicle', 'fuel-vehicle', 'maint-vehicle'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = vehOptions || '<option value="">Sin unidades</option>';
+      });
+
+      document.getElementById('trips-tbody').innerHTML = cacheData.trips.map(t => `
+        <tr class="border-b"><td class="p-2">${t.scheduled_date}</td><td class="p-2">${t.origin}</td><td class="p-2">${t.destination}</td><td class="p-2">${t.status}</td></tr>
+      `).join('');
+
+      document.getElementById('fuel-tbody').innerHTML = cacheData.fuel.map(f => `
+        <tr class="border-b"><td class="p-2">${f.log_date}</td><td class="p-2">${f.gallons}</td><td class="p-2">S/ ${Number(f.cost_soles).toFixed(2)}</td></tr>
+      `).join('');
+
+      document.getElementById('maint-tbody').innerHTML = cacheData.maintenance.map(m => `
+        <tr class="border-b"><td class="p-2">${m.maint_type}</td><td class="p-2">${m.description}</td><td class="p-2">S/ ${Number(m.cost_soles).toFixed(2)}</td><td class="p-2">${m.status}</td></tr>
+      `).join('');
+
+      document.getElementById('vehicles-tbody').innerHTML = cacheData.vehicles.map(v => `
+        <tr class="border-b"><td class="p-2 font-semibold">${v.plate}</td><td class="p-2">${v.model}</td><td class="p-2">${v.status}</td><td class="p-2">${v.fuel_efficiency_km_gal}</td></tr>
+      `).join('');
+
+      document.getElementById('clients-tbody').innerHTML = cacheData.clients.map(c => `
+        <tr class="border-b"><td class="p-2 font-semibold">${c.company_name}</td><td class="p-2">${c.ruc || '-'}</td><td class="p-2">${c.contact_name || '-'}</td><td class="p-2">${c.phone || '-'}</td></tr>
+      `).join('');
+
+      document.getElementById('users-tbody').innerHTML = cacheData.users.map(u => `
+        <tr class="border-b"><td class="p-2">${u.full_name}</td><td class="p-2 font-semibold">${u.role}</td><td class="p-2 text-xs text-slate-500">${u.id}</td></tr>
+      `).join('');
+    }
+
+    async function addTrip(e) {
+      e.preventDefault();
+      const { error } = await sb.from('trips').insert({
+        vehicle_id: document.getElementById('trip-vehicle').value || null,
+        driver_id: currentUser.id,
+        origin: document.getElementById('trip-origin').value.trim(),
+        destination: document.getElementById('trip-destination').value.trim(),
+        status: document.getElementById('trip-status').value
+      });
+      if (error) return alert(error.message);
+      e.target.reset();
+      loadAllData();
+    }
+
+    async function addFuel(e) {
+      e.preventDefault();
+      const { error } = await sb.from('fuel_logs').insert({
+        vehicle_id: document.getElementById('fuel-vehicle').value || null,
+        driver_id: currentUser.id,
+        gallons: Number(document.getElementById('fuel-gallons').value),
+        cost_soles: Number(document.getElementById('fuel-cost').value)
+      });
+      if (error) return alert(error.message);
+      e.target.reset();
+      loadAllData();
+    }
+
+    async function addMaintenance(e) {
+      e.preventDefault();
+      const { error } = await sb.from('maintenance_logs').insert({
+        vehicle_id: document.getElementById('maint-vehicle').value || null,
+        maint_type: document.getElementById('maint-type').value,
+        description: document.getElementById('maint-desc').value.trim(),
+        cost_soles: Number(document.getElementById('maint-cost').value)
+      });
+      if (error) return alert(error.message);
+      e.target.reset();
+      loadAllData();
+    }
+
+    async function addVehicle(e) {
+      e.preventDefault();
+      const { error } = await sb.from('vehicles').insert({
+        plate: document.getElementById('veh-plate').value.trim().toUpperCase(),
+        model: document.getElementById('veh-model').value.trim(),
+        fuel_efficiency_km_gal: Number(document.getElementById('veh-eff').value || 0)
+      });
+      if (error) return alert(error.message);
+      e.target.reset();
+      loadAllData();
+    }
+
+    async function addClient(e) {
+      e.preventDefault();
+      const { error } = await sb.from('clients').insert({
+        company_name: document.getElementById('cli-name').value.trim(),
+        ruc: document.getElementById('cli-ruc').value.trim(),
+        contact_name: document.getElementById('cli-contact').value.trim(),
+        phone: document.getElementById('cli-phone').value.trim()
+      });
+      if (error) return alert(error.message);
+      e.target.reset();
+      loadAllData();
+    }
+
+    async function upsertProfile(e) {
+      e.preventDefault();
+      const { error } = await sb.from('profiles').upsert({
+        id: document.getElementById('prof-uid').value.trim(),
+        full_name: document.getElementById('prof-name').value.trim(),
+        role: document.getElementById('prof-role').value
+      });
+      if (error) return alert(error.message);
+      e.target.reset();
+      loadAllData();
+    }
+
+    function exportTableExcel(key) {
+      const rows = cacheData[key] || [];
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, key);
+      XLSX.writeFile(wb, `CPK_${key}_${new Date().toISOString().slice(0,10)}.xlsx`);
+    }
+
+    function exportAllExcel() {
+      const wb = XLSX.utils.book_new();
+      ['trips', 'fuel', 'maintenance', 'vehicles', 'clients'].forEach(k => {
+        const ws = XLSX.utils.json_to_sheet(cacheData[k] || []);
+        XLSX.utils.book_append_sheet(wb, ws, k);
+      });
+      XLSX.writeFile(wb, `CPK_Reporte_General_${new Date().toISOString().slice(0,10)}.xlsx`);
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
