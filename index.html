@@ -71,21 +71,25 @@
         </div>
       </div>
 
+      <!-- Pestañas -->
       <div class="flex flex-wrap gap-2 border-b border-slate-300 pb-3">
         <button type="button" onclick="showTab('trips')" id="tab-btn-trips" class="tab-btn bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium">Viajes</button>
         <button type="button" onclick="showTab('fuel')" id="tab-btn-fuel" class="tab-btn bg-white text-slate-700 px-4 py-2 rounded-lg text-sm font-medium">Combustible</button>
         <button type="button" onclick="showTab('maintenance')" id="tab-btn-maintenance" class="tab-btn bg-white text-slate-700 px-4 py-2 rounded-lg text-sm font-medium">Mantenimiento</button>
         <button type="button" onclick="showTab('vehicles')" id="tab-btn-vehicles" class="tab-btn bg-white text-slate-700 px-4 py-2 rounded-lg text-sm font-medium">Flota</button>
         <button type="button" onclick="showTab('clients')" id="tab-btn-clients" class="tab-btn bg-white text-slate-700 px-4 py-2 rounded-lg text-sm font-medium">Clientes</button>
+        <button type="button" onclick="showTab('gps')" id="tab-btn-gps" class="hidden tab-btn bg-white text-slate-700 px-4 py-2 rounded-lg text-sm font-medium">Monitoreo GPS</button>
         <button type="button" onclick="showTab('users')" id="tab-btn-users" class="hidden tab-btn bg-white text-slate-700 px-4 py-2 rounded-lg text-sm font-medium">Usuarios (Admin)</button>
       </div>
 
+      <!-- VIAJES -->
       <section id="tab-trips" class="tab-content bg-white p-6 rounded-xl shadow space-y-4">
         <div class="flex flex-wrap justify-between items-center gap-2">
           <h2 class="text-lg font-bold">Viajes y Rutas</h2>
           <button type="button" onclick="exportTableExcel('trips')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm px-3 py-1.5 rounded">Exportar Viajes (.xlsx)</button>
         </div>
-        <form onsubmit="addTrip(event)" class="grid grid-cols-1 md:grid-cols-5 gap-3 bg-slate-50 p-4 rounded-lg">
+
+        <form id="trip-form" onsubmit="addTrip(event)" class="grid grid-cols-1 md:grid-cols-5 gap-3 bg-slate-50 p-4 rounded-lg">
           <select id="trip-vehicle" class="border rounded p-2 text-sm bg-white"></select>
           <input id="trip-origin" type="text" placeholder="Origen" class="border rounded p-2 text-sm bg-white" required />
           <input id="trip-destination" type="text" placeholder="Destino" class="border rounded p-2 text-sm bg-white" required />
@@ -97,38 +101,59 @@
           </select>
           <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded p-2">+ Guardar viaje</button>
         </form>
+
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-left border-collapse">
-            <thead><tr class="border-b bg-slate-100"><th class="p-2">Fecha</th><th class="p-2">Origen</th><th class="p-2">Destino</th><th class="p-2">Estado</th></tr></thead>
+            <thead>
+              <tr class="border-b bg-slate-100">
+                <th class="p-2">Fecha</th>
+                <th class="p-2">Origen</th>
+                <th class="p-2">Destino</th>
+                <th class="p-2">Estado</th>
+                <th id="th-trips-actions" class="p-2">Acciones</th>
+              </tr>
+            </thead>
             <tbody id="trips-tbody"></tbody>
           </table>
         </div>
       </section>
 
+      <!-- COMBUSTIBLE -->
       <section id="tab-fuel" class="tab-content hidden bg-white p-6 rounded-xl shadow space-y-4">
         <div class="flex flex-wrap justify-between items-center gap-2">
           <h2 class="text-lg font-bold">Combustible</h2>
           <button type="button" onclick="exportTableExcel('fuel')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm px-3 py-1.5 rounded">Exportar Combustible (.xlsx)</button>
         </div>
-        <form onsubmit="addFuel(event)" class="grid grid-cols-1 md:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-lg">
+
+        <form id="fuel-form" onsubmit="addFuel(event)" class="grid grid-cols-1 md:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-lg">
           <select id="fuel-vehicle" class="border rounded p-2 text-sm bg-white"></select>
           <input id="fuel-gallons" type="number" step="0.01" placeholder="Galones" class="border rounded p-2 text-sm bg-white" required />
           <input id="fuel-cost" type="number" step="0.01" placeholder="Costo (S/)" class="border rounded p-2 text-sm bg-white" required />
           <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded p-2">+ Guardar</button>
         </form>
+
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-left border-collapse">
-            <thead><tr class="border-b bg-slate-100"><th class="p-2">Fecha</th><th class="p-2">Galones</th><th class="p-2">Costo (S/)</th></tr></thead>
+            <thead>
+              <tr class="border-b bg-slate-100">
+                <th class="p-2">Fecha</th>
+                <th class="p-2">Galones</th>
+                <th class="p-2">Costo (S/)</th>
+                <th id="th-fuel-actions" class="p-2">Acciones</th>
+              </tr>
+            </thead>
             <tbody id="fuel-tbody"></tbody>
           </table>
         </div>
       </section>
 
+      <!-- MANTENIMIENTO -->
       <section id="tab-maintenance" class="tab-content hidden bg-white p-6 rounded-xl shadow space-y-4">
         <div class="flex flex-wrap justify-between items-center gap-2">
           <h2 class="text-lg font-bold">Mantenimiento</h2>
           <button type="button" onclick="exportTableExcel('maintenance')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm px-3 py-1.5 rounded">Exportar Mantenimiento (.xlsx)</button>
         </div>
+
         <form id="maint-form" onsubmit="addMaintenance(event)" class="grid grid-cols-1 md:grid-cols-5 gap-3 bg-slate-50 p-4 rounded-lg">
           <select id="maint-vehicle" class="border rounded p-2 text-sm bg-white"></select>
           <select id="maint-type" class="border rounded p-2 text-sm bg-white">
@@ -139,38 +164,60 @@
           <input id="maint-cost" type="number" step="0.01" placeholder="Costo (S/)" class="border rounded p-2 text-sm bg-white" required />
           <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded p-2">+ Guardar</button>
         </form>
+
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-left border-collapse">
-            <thead><tr class="border-b bg-slate-100"><th class="p-2">Tipo</th><th class="p-2">Detalle</th><th class="p-2">Costo (S/)</th><th class="p-2">Estado</th></tr></thead>
+            <thead>
+              <tr class="border-b bg-slate-100">
+                <th class="p-2">Tipo</th>
+                <th class="p-2">Detalle</th>
+                <th class="p-2">Costo (S/)</th>
+                <th class="p-2">Estado</th>
+                <th id="th-maint-actions" class="p-2">Acciones</th>
+              </tr>
+            </thead>
             <tbody id="maint-tbody"></tbody>
           </table>
         </div>
       </section>
 
+      <!-- FLOTA -->
       <section id="tab-vehicles" class="tab-content hidden bg-white p-6 rounded-xl shadow space-y-4">
         <div class="flex flex-wrap justify-between items-center gap-2">
           <h2 class="text-lg font-bold">Flota Vehicular</h2>
           <button type="button" onclick="exportTableExcel('vehicles')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm px-3 py-1.5 rounded">Exportar Flota (.xlsx)</button>
         </div>
+
         <form id="vehicle-form" onsubmit="addVehicle(event)" class="grid grid-cols-1 md:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-lg">
           <input id="veh-plate" type="text" placeholder="Placa" class="border rounded p-2 text-sm bg-white" required />
           <input id="veh-model" type="text" placeholder="Modelo" class="border rounded p-2 text-sm bg-white" required />
           <input id="veh-eff" type="number" step="0.1" placeholder="Km/gal" class="border rounded p-2 text-sm bg-white" />
           <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded p-2">+ Agregar</button>
         </form>
+
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-left border-collapse">
-            <thead><tr class="border-b bg-slate-100"><th class="p-2">Placa</th><th class="p-2">Modelo</th><th class="p-2">Estado</th><th class="p-2">Km/Gal</th></tr></thead>
+            <thead>
+              <tr class="border-b bg-slate-100">
+                <th class="p-2">Placa</th>
+                <th class="p-2">Modelo</th>
+                <th class="p-2">Estado</th>
+                <th class="p-2">Km/Gal</th>
+                <th id="th-vehicles-actions" class="p-2">Acciones</th>
+              </tr>
+            </thead>
             <tbody id="vehicles-tbody"></tbody>
           </table>
         </div>
       </section>
 
+      <!-- CLIENTES -->
       <section id="tab-clients" class="tab-content hidden bg-white p-6 rounded-xl shadow space-y-4">
         <div class="flex flex-wrap justify-between items-center gap-2">
           <h2 class="text-lg font-bold">Clientes (CRM)</h2>
           <button type="button" onclick="exportTableExcel('clients')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm px-3 py-1.5 rounded">Exportar Clientes (.xlsx)</button>
         </div>
+
         <form id="client-form" onsubmit="addClient(event)" class="grid grid-cols-1 md:grid-cols-5 gap-3 bg-slate-50 p-4 rounded-lg">
           <input id="cli-name" type="text" placeholder="Empresa" class="border rounded p-2 text-sm bg-white" required />
           <input id="cli-ruc" type="text" placeholder="RUC" class="border rounded p-2 text-sm bg-white" />
@@ -178,14 +225,84 @@
           <input id="cli-phone" type="text" placeholder="Teléfono" class="border rounded p-2 text-sm bg-white" />
           <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded p-2">+ Guardar</button>
         </form>
+
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-left border-collapse">
-            <thead><tr class="border-b bg-slate-100"><th class="p-2">Empresa</th><th class="p-2">RUC</th><th class="p-2">Contacto</th><th class="p-2">Teléfono</th></tr></thead>
+            <thead>
+              <tr class="border-b bg-slate-100">
+                <th class="p-2">Empresa</th>
+                <th class="p-2">RUC</th>
+                <th class="p-2">Contacto</th>
+                <th class="p-2">Teléfono</th>
+                <th id="th-clients-actions" class="p-2">Acciones</th>
+              </tr>
+            </thead>
             <tbody id="clients-tbody"></tbody>
           </table>
         </div>
       </section>
 
+      <!-- MONITOREO GPS SIMULADO (TRABAJADOR Y ADMIN) -->
+      <section id="tab-gps" class="tab-content hidden bg-white p-6 rounded-xl shadow space-y-5">
+        <div class="flex flex-wrap justify-between items-center gap-3">
+          <div>
+            <h2 class="text-lg font-bold">Monitoreo GPS en Tiempo Real (Simulación)</h2>
+            <p class="text-xs text-slate-500">Visualización simulada de unidades con puntos de colores por estado</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="gps-status-filter" onchange="renderGps()" class="border rounded px-3 py-2 text-sm bg-white">
+              <option value="todos">Estado: Todos</option>
+              <option value="en_ruta">En ruta (Azul)</option>
+              <option value="activo">Activo / Disponible (Verde)</option>
+              <option value="mantenimiento">Mantenimiento (Ámbar)</option>
+              <option value="detenido">Detenido / Alerta (Rojo)</option>
+            </select>
+            <button type="button" onclick="updateGpsLocations()" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2 rounded">
+              Actualizar ubicación de GPS
+            </button>
+            <button type="button" onclick="exportGpsExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-3 py-2 rounded">
+              Exportar GPS (.xlsx)
+            </button>
+          </div>
+        </div>
+
+        <!-- Leyenda de colores -->
+        <div class="flex flex-wrap gap-4 text-xs bg-slate-50 p-3 rounded-lg border">
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-blue-600 inline-block"></span> En ruta</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span> Activo</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-500 inline-block"></span> Mantenimiento</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-red-600 inline-block"></span> Detenido</span>
+          <span id="gps-last-update" class="ml-auto text-slate-500">Última actualización: --:--:--</span>
+        </div>
+
+        <!-- Mapa simulado con puntos de colores -->
+        <div class="relative w-full h-80 rounded-xl border-2 border-slate-200 overflow-hidden bg-emerald-50"
+             style="background-image: radial-gradient(#cbd5e1 1px, transparent 1px), linear-gradient(to right, rgba(148,163,184,0.18) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,0.18) 1px, transparent 1px); background-size: 24px 24px, 80px 80px, 80px 80px;">
+          <div class="absolute top-3 left-3 bg-white/90 px-3 py-1 rounded text-xs font-semibold text-slate-700 shadow">
+            Mapa Simulado de Operaciones — Ruta Norte / Piura
+          </div>
+          <div id="gps-map-pins" class="w-full h-full relative"></div>
+        </div>
+
+        <!-- Tabla de posiciones GPS -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left border-collapse">
+            <thead>
+              <tr class="border-b bg-slate-100">
+                <th class="p-2">Color</th>
+                <th class="p-2">Unidad / Placa</th>
+                <th class="p-2">Estado</th>
+                <th class="p-2">Zona / Referencia</th>
+                <th class="p-2">Velocidad</th>
+                <th class="p-2">Coordenadas</th>
+              </tr>
+            </thead>
+            <tbody id="gps-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- USUARIOS (SOLO ADMIN) -->
       <section id="tab-users" class="tab-content hidden bg-white p-6 rounded-xl shadow space-y-4">
         <h2 class="text-lg font-bold">Usuarios y Roles</h2>
         <form onsubmit="upsertProfile(event)" class="grid grid-cols-1 md:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-lg">
@@ -212,10 +329,22 @@
     const SUPABASE_URL = 'https://acehbysqjvxqbcockvjc.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_bSp3lQ4Wy9H_qtE5CvytNg_DGWUfYqy';
 
-    let sb = null;
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     let currentUser = null;
     let currentProfile = null;
-    let cacheData = { trips: [], fuel: [], maintenance: [], vehicles: [], clients: [], users: [] };
+    let cacheData = { trips: [], fuel: [], maintenance: [], vehicles: [], clients: [], users: [], gps: [] };
+
+    const GPS_ZONES = [
+      'Base Piura', 'Óvalo Cáceres', 'Carretera a Sullana', 'Desvío Talara',
+      'Puerto Paita', 'Peaje Bayóvar', 'Zona Industrial Norte', 'Terminal Sur'
+    ];
+
+    const GPS_STATUS_META = {
+      en_ruta: { label: 'En ruta', dot: 'bg-blue-600', badge: 'bg-blue-100 text-blue-800' },
+      activo: { label: 'Activo', dot: 'bg-emerald-500', badge: 'bg-emerald-100 text-emerald-800' },
+      mantenimiento: { label: 'Mantenimiento', dot: 'bg-amber-500', badge: 'bg-amber-100 text-amber-800' },
+      detenido: { label: 'Detenido', dot: 'bg-red-600', badge: 'bg-red-100 text-red-800' }
+    };
 
     function showError(msg) {
       const errBox = document.getElementById('login-error');
@@ -224,25 +353,12 @@
     }
 
     async function initApp() {
-      if (!window.supabase || !window.supabase.createClient) {
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session) {
         document.getElementById('login-screen').classList.remove('hidden');
-        showError('No cargó la librería de Supabase. Revisa tu conexión a internet.');
         return;
       }
-
-      sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-      try {
-        const { data: { session } } = await sb.auth.getSession();
-        if (!session) {
-          document.getElementById('login-screen').classList.remove('hidden');
-          return;
-        }
-        await enterDashboard(session.user);
-      } catch (err) {
-        document.getElementById('login-screen').classList.remove('hidden');
-        showError('Error de conexión: ' + (err.message || err));
-      }
+      await enterDashboard(session.user);
     }
 
     async function loginUser() {
@@ -267,7 +383,7 @@
         }
         await enterDashboard(data.user);
       } catch (err) {
-        showError('Error al conectar con Supabase: ' + (err.message || err));
+        showError('Error al conectar: ' + (err.message || err));
       } finally {
         btn.disabled = false;
         btn.textContent = 'Entrar al sistema';
@@ -282,18 +398,36 @@
       const { data: profile } = await sb.from('profiles').select('*').eq('id', user.id).single();
       currentProfile = profile || { full_name: user.email, role: 'conductor' };
 
+      const role = currentProfile.role;
+      const isDriver = role === 'conductor';
+      const isWorkerOrAdmin = role === 'trabajador' || role === 'admin';
+      const isAdmin = role === 'admin';
+
       document.getElementById('user-name').textContent = currentProfile.full_name || user.email;
-      document.getElementById('user-role-badge').textContent = currentProfile.role;
+      document.getElementById('user-role-badge').textContent = role;
 
-      const isDriver = currentProfile.role === 'conductor';
-      const isAdmin = currentProfile.role === 'admin';
-
+      // Visibilidad por rol
+      document.getElementById('tab-btn-gps').classList.toggle('hidden', !isWorkerOrAdmin);
       document.getElementById('tab-btn-users').classList.toggle('hidden', !isAdmin);
+
+      // Conductor NO puede programar viajes
+      document.getElementById('trip-form').classList.toggle('hidden', isDriver);
+
+      // Formularios de gestión para trabajador/admin
       document.getElementById('vehicle-form').classList.toggle('hidden', isDriver);
       document.getElementById('client-form').classList.toggle('hidden', isDriver);
       document.getElementById('maint-form').classList.toggle('hidden', isDriver);
 
+      // Columna Acciones (Editar / Eliminar) visible para trabajador y admin
+      ['th-trips-actions', 'th-fuel-actions', 'th-maint-actions', 'th-vehicles-actions', 'th-clients-actions'].forEach(id => {
+        document.getElementById(id).classList.toggle('hidden', !isWorkerOrAdmin);
+      });
+
       await loadAllData();
+      if (isWorkerOrAdmin) {
+        buildSimulatedGps();
+        renderGps();
+      }
     }
 
     async function logoutUser() {
@@ -337,7 +471,22 @@
       renderAll();
     }
 
+    function canEditDelete() {
+      return currentProfile && (currentProfile.role === 'trabajador' || currentProfile.role === 'admin');
+    }
+
+    function actionButtons(table, id) {
+      if (!canEditDelete()) return '';
+      return `
+        <td class="p-2 whitespace-nowrap space-x-1">
+          <button type="button" onclick="editRow('${table}', '${id}')" class="bg-amber-500 hover:bg-amber-600 text-white text-xs px-2.5 py-1 rounded">Editar</button>
+          <button type="button" onclick="deleteRow('${table}', '${id}')" class="bg-red-600 hover:bg-red-700 text-white text-xs px-2.5 py-1 rounded">Eliminar</button>
+        </td>
+      `;
+    }
+
     function renderAll() {
+      const showActions = canEditDelete();
       document.getElementById('kpi-vehicles').textContent = cacheData.vehicles.length;
       document.getElementById('kpi-trips').textContent = cacheData.trips.length;
       const totalFuel = cacheData.fuel.reduce((acc, r) => acc + Number(r.cost_soles || 0), 0);
@@ -351,23 +500,52 @@
       });
 
       document.getElementById('trips-tbody').innerHTML = cacheData.trips.map(t => `
-        <tr class="border-b"><td class="p-2">${t.scheduled_date}</td><td class="p-2">${t.origin}</td><td class="p-2">${t.destination}</td><td class="p-2">${t.status}</td></tr>
+        <tr class="border-b">
+          <td class="p-2">${t.scheduled_date}</td>
+          <td class="p-2">${t.origin}</td>
+          <td class="p-2">${t.destination}</td>
+          <td class="p-2">${t.status}</td>
+          ${showActions ? actionButtons('trips', t.id) : ''}
+        </tr>
       `).join('');
 
       document.getElementById('fuel-tbody').innerHTML = cacheData.fuel.map(f => `
-        <tr class="border-b"><td class="p-2">${f.log_date}</td><td class="p-2">${f.gallons}</td><td class="p-2">S/ ${Number(f.cost_soles).toFixed(2)}</td></tr>
+        <tr class="border-b">
+          <td class="p-2">${f.log_date}</td>
+          <td class="p-2">${f.gallons}</td>
+          <td class="p-2">S/ ${Number(f.cost_soles).toFixed(2)}</td>
+          ${showActions ? actionButtons('fuel_logs', f.id) : ''}
+        </tr>
       `).join('');
 
       document.getElementById('maint-tbody').innerHTML = cacheData.maintenance.map(m => `
-        <tr class="border-b"><td class="p-2">${m.maint_type}</td><td class="p-2">${m.description}</td><td class="p-2">S/ ${Number(m.cost_soles).toFixed(2)}</td><td class="p-2">${m.status}</td></tr>
+        <tr class="border-b">
+          <td class="p-2">${m.maint_type}</td>
+          <td class="p-2">${m.description}</td>
+          <td class="p-2">S/ ${Number(m.cost_soles).toFixed(2)}</td>
+          <td class="p-2">${m.status}</td>
+          ${showActions ? actionButtons('maintenance_logs', m.id) : ''}
+        </tr>
       `).join('');
 
       document.getElementById('vehicles-tbody').innerHTML = cacheData.vehicles.map(v => `
-        <tr class="border-b"><td class="p-2 font-semibold">${v.plate}</td><td class="p-2">${v.model}</td><td class="p-2">${v.status}</td><td class="p-2">${v.fuel_efficiency_km_gal}</td></tr>
+        <tr class="border-b">
+          <td class="p-2 font-semibold">${v.plate}</td>
+          <td class="p-2">${v.model}</td>
+          <td class="p-2">${v.status}</td>
+          <td class="p-2">${v.fuel_efficiency_km_gal}</td>
+          ${showActions ? actionButtons('vehicles', v.id) : ''}
+        </tr>
       `).join('');
 
       document.getElementById('clients-tbody').innerHTML = cacheData.clients.map(c => `
-        <tr class="border-b"><td class="p-2 font-semibold">${c.company_name}</td><td class="p-2">${c.ruc || '-'}</td><td class="p-2">${c.contact_name || '-'}</td><td class="p-2">${c.phone || '-'}</td></tr>
+        <tr class="border-b">
+          <td class="p-2 font-semibold">${c.company_name}</td>
+          <td class="p-2">${c.ruc || '-'}</td>
+          <td class="p-2">${c.contact_name || '-'}</td>
+          <td class="p-2">${c.phone || '-'}</td>
+          ${showActions ? actionButtons('clients', c.id) : ''}
+        </tr>
       `).join('');
 
       document.getElementById('users-tbody').innerHTML = cacheData.users.map(u => `
@@ -375,8 +553,207 @@
       `).join('');
     }
 
+    async function editRow(table, id) {
+      if (!canEditDelete()) return;
+
+      if (table === 'trips') {
+        const item = cacheData.trips.find(r => r.id === id);
+        if (!item) return;
+        const origin = prompt('Nuevo origen:', item.origin);
+        if (origin === null) return;
+        const destination = prompt('Nuevo destino:', item.destination);
+        if (destination === null) return;
+        const status = prompt('Estado (programado, en_ruta, completado, retrasado):', item.status);
+        if (status === null) return;
+        const { error } = await sb.from('trips').update({
+          origin: origin.trim(),
+          destination: destination.trim(),
+          status: status.trim()
+        }).eq('id', id);
+        if (error) return alert(error.message);
+      }
+
+      if (table === 'fuel_logs') {
+        const item = cacheData.fuel.find(r => r.id === id);
+        if (!item) return;
+        const gallons = prompt('Nuevos galones:', item.gallons);
+        if (gallons === null) return;
+        const cost_soles = prompt('Nuevo costo (S/):', item.cost_soles);
+        if (cost_soles === null) return;
+        const { error } = await sb.from('fuel_logs').update({
+          gallons: Number(gallons),
+          cost_soles: Number(cost_soles)
+        }).eq('id', id);
+        if (error) return alert(error.message);
+      }
+
+      if (table === 'maintenance_logs') {
+        const item = cacheData.maintenance.find(r => r.id === id);
+        if (!item) return;
+        const description = prompt('Nueva descripción:', item.description);
+        if (description === null) return;
+        const cost_soles = prompt('Nuevo costo (S/):', item.cost_soles);
+        if (cost_soles === null) return;
+        const status = prompt('Estado (pendiente, en_proceso, completado):', item.status);
+        if (status === null) return;
+        const { error } = await sb.from('maintenance_logs').update({
+          description: description.trim(),
+          cost_soles: Number(cost_soles),
+          status: status.trim()
+        }).eq('id', id);
+        if (error) return alert(error.message);
+      }
+
+      if (table === 'vehicles') {
+        const item = cacheData.vehicles.find(r => r.id === id);
+        if (!item) return;
+        const plate = prompt('Nueva placa:', item.plate);
+        if (plate === null) return;
+        const model = prompt('Nuevo modelo:', item.model);
+        if (model === null) return;
+        const status = prompt('Estado (activo, en_ruta, mantenimiento, detenido):', item.status);
+        if (status === null) return;
+        const fuel_efficiency_km_gal = prompt('Rendimiento km/gal:', item.fuel_efficiency_km_gal);
+        if (fuel_efficiency_km_gal === null) return;
+        const { error } = await sb.from('vehicles').update({
+          plate: plate.trim().toUpperCase(),
+          model: model.trim(),
+          status: status.trim(),
+          fuel_efficiency_km_gal: Number(fuel_efficiency_km_gal)
+        }).eq('id', id);
+        if (error) return alert(error.message);
+      }
+
+      if (table === 'clients') {
+        const item = cacheData.clients.find(r => r.id === id);
+        if (!item) return;
+        const company_name = prompt('Nueva razón social:', item.company_name);
+        if (company_name === null) return;
+        const ruc = prompt('Nuevo RUC:', item.ruc || '');
+        if (ruc === null) return;
+        const contact_name = prompt('Nuevo contacto:', item.contact_name || '');
+        if (contact_name === null) return;
+        const phone = prompt('Nuevo teléfono:', item.phone || '');
+        if (phone === null) return;
+        const { error } = await sb.from('clients').update({
+          company_name: company_name.trim(),
+          ruc: ruc.trim(),
+          contact_name: contact_name.trim(),
+          phone: phone.trim()
+        }).eq('id', id);
+        if (error) return alert(error.message);
+      }
+
+      await loadAllData();
+      if (canEditDelete()) {
+        buildSimulatedGps();
+        renderGps();
+      }
+    }
+
+    async function deleteRow(table, id) {
+      if (!canEditDelete()) return;
+      if (!confirm('¿Seguro que deseas eliminar este registro?')) return;
+      const { error } = await sb.from(table).delete().eq('id', id);
+      if (error) return alert(error.message);
+      await loadAllData();
+      if (canEditDelete()) {
+        buildSimulatedGps();
+        renderGps();
+      }
+    }
+
+    // SIMULACIÓN DE MONITOREO GPS
+    function buildSimulatedGps() {
+      const statuses = ['en_ruta', 'activo', 'mantenimiento', 'detenido'];
+      const sourceList = cacheData.vehicles.length > 0
+        ? cacheData.vehicles
+        : [{ id: 'sim-1', plate: 'CPK-101', model: 'Camión Carga', status: 'en_ruta' }];
+
+      cacheData.gps = sourceList.map((v, idx) => {
+        const normalizedStatus = statuses.includes(v.status) ? v.status : statuses[idx % statuses.length];
+        return {
+          vehicle_id: v.id,
+          plate: v.plate,
+          model: v.model,
+          status: normalizedStatus,
+          zone: GPS_ZONES[idx % GPS_ZONES.length],
+          speed_kmh: normalizedStatus === 'en_ruta' ? 58 + ((idx * 7) % 25) : normalizedStatus === 'activo' ? 12 : 0,
+          x_pct: 14 + ((idx * 19) % 74),
+          y_pct: 18 + ((idx * 23) % 66),
+          lat: (-4.85 - (idx * 0.14)).toFixed(4),
+          lng: (-80.55 - (idx * 0.11)).toFixed(4)
+        };
+      });
+      document.getElementById('gps-last-update').textContent =
+        'Última actualización: ' + new Date().toLocaleTimeString();
+    }
+
+    function updateGpsLocations() {
+      const statuses = ['en_ruta', 'activo', 'mantenimiento', 'detenido'];
+      cacheData.gps = cacheData.gps.map((g, idx) => {
+        const nextStatus = statuses[(statuses.indexOf(g.status) + 1 + idx) % statuses.length];
+        return {
+          ...g,
+          status: nextStatus,
+          zone: GPS_ZONES[Math.floor(Math.random() * GPS_ZONES.length)],
+          speed_kmh: nextStatus === 'en_ruta' ? Math.floor(45 + Math.random() * 40) : nextStatus === 'activo' ? Math.floor(5 + Math.random() * 20) : 0,
+          x_pct: Math.floor(10 + Math.random() * 80),
+          y_pct: Math.floor(15 + Math.random() * 70),
+          lat: (-4.5 - Math.random() * 1.2).toFixed(4),
+          lng: (-80.2 - Math.random() * 1.4).toFixed(4)
+        };
+      });
+      document.getElementById('gps-last-update').textContent =
+        'Última actualización: ' + new Date().toLocaleTimeString();
+      renderGps();
+    }
+
+    function renderGps() {
+      const filter = document.getElementById('gps-status-filter').value;
+      const list = filter === 'todos'
+        ? cacheData.gps
+        : cacheData.gps.filter(g => g.status === filter);
+
+      document.getElementById('gps-map-pins').innerHTML = list.map(g => {
+        const meta = GPS_STATUS_META[g.status] || GPS_STATUS_META.activo;
+        return `
+          <div title="${g.plate} (${meta.label}) - ${g.zone}"
+               style="left: ${g.x_pct}%; top: ${g.y_pct}%;"
+               class="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center">
+            <span class="w-4 h-4 rounded-full ${meta.dot} border-2 border-white shadow-md"></span>
+            <span class="mt-1 bg-slate-900/85 text-white text-[10px] font-semibold px-1.5 py-0.5 rounded whitespace-nowrap">
+              ${g.plate}
+            </span>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('gps-tbody').innerHTML = list.map(g => {
+        const meta = GPS_STATUS_META[g.status] || GPS_STATUS_META.activo;
+        return `
+          <tr class="border-b">
+            <td class="p-2"><span class="w-3.5 h-3.5 rounded-full ${meta.dot} inline-block"></span></td>
+            <td class="p-2 font-semibold">${g.plate} <span class="text-xs text-slate-500">(${g.model})</span></td>
+            <td class="p-2"><span class="px-2 py-0.5 rounded text-xs font-semibold ${meta.badge}">${meta.label}</span></td>
+            <td class="p-2">${g.zone}</td>
+            <td class="p-2">${g.speed_kmh} km/h</td>
+            <td class="p-2 text-xs text-slate-600">${g.lat}, ${g.lng}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function exportGpsExcel() {
+      const ws = XLSX.utils.json_to_sheet(cacheData.gps || []);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'gps_simulado');
+      XLSX.writeFile(wb, `CPK_GPS_${new Date().toISOString().slice(0,10)}.xlsx`);
+    }
+
     async function addTrip(e) {
       e.preventDefault();
+      if (currentProfile.role === 'conductor') return;
       const { error } = await sb.from('trips').insert({
         vehicle_id: document.getElementById('trip-vehicle').value || null,
         driver_id: currentUser.id,
@@ -424,7 +801,11 @@
       });
       if (error) return alert(error.message);
       e.target.reset();
-      loadAllData();
+      await loadAllData();
+      if (canEditDelete()) {
+        buildSimulatedGps();
+        renderGps();
+      }
     }
 
     async function addClient(e) {
@@ -466,6 +847,10 @@
         const ws = XLSX.utils.json_to_sheet(cacheData[k] || []);
         XLSX.utils.book_append_sheet(wb, ws, k);
       });
+      if (canEditDelete() && cacheData.gps.length > 0) {
+        const wsGps = XLSX.utils.json_to_sheet(cacheData.gps);
+        XLSX.utils.book_append_sheet(wb, wsGps, 'gps_simulado');
+      }
       XLSX.writeFile(wb, `CPK_Reporte_General_${new Date().toISOString().slice(0,10)}.xlsx`);
     }
 
