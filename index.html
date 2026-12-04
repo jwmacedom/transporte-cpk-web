@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Transporte CPK E.I.R.L. - Gestión de Flotas</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen">
@@ -209,7 +209,7 @@
   </div>
 
   <script>
-    const SUPABASE_URL = 'https://acehbysqivxqbcockvjc.supabase.co';
+    const SUPABASE_URL = 'https://acehbysqjvxqbcockvjc.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_bSp3lQ4Wy9H_qtE5CvytNg_DGWUfYqy';
 
     let sb = null;
@@ -226,7 +226,7 @@
     async function initApp() {
       if (!window.supabase || !window.supabase.createClient) {
         document.getElementById('login-screen').classList.remove('hidden');
-        showError('No cargó la librería de Supabase. Revisa tu conexión a internet o bloqueador de scripts.');
+        showError('No cargó la librería de Supabase. Revisa tu conexión a internet.');
         return;
       }
 
